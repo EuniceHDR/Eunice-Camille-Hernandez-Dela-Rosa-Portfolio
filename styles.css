@@ -390,3 +390,10 @@ footer a{display:inline-flex;min-height:44px;align-items:center}
 
 /* Ensure filtered gallery cards obey their hidden state. */
 [hidden]{display:none!important}
+
+/* Roselle Beauty editorial product display · December 2026 */
+.home-page .signature-frame-roselle{background:#b07a73}
+.home-page .signature-frame-roselle img{object-fit:cover;object-position:center center;background:#b07a73;filter:brightness(.83) saturate(.89)}
+.home-page .roselle-web-art{background:#caaba4}
+.home-page .roselle-web-art img{object-fit:cover;object-position:center 52%}
+.home-page .roselle-web-art .cover-shade{background:linear-gradient(to top,rgba(18,8,10,.77),transparent 65%)}

@@ -40,7 +40,7 @@
         item.setAttribute('aria-pressed', String(selected));
       });
       const category = button.dataset.filter;
-      cards.forEach(card => { card.hidden = !(category === 'All' || card.dataset.category === category); });
+      cards.forEach(card => { card.hidden = !(category === 'All' || card.dataset.category.split("|").includes(category)); });
     });
   });
 })();

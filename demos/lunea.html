@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LUNÉA · Fine Jewelry</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf6ee;color:#31271f;font:1rem/1.55 system-ui}header,main{max-width:1040px;margin:auto;padding:20px clamp(14px,4vw,42px)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #d9ccba}header strong{font:1.45rem Georgia;letter-spacing:.22em}nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}button,select{font:inherit;padding:8px 13px;border:1px solid #8c7561;background:#fffaf3;color:inherit;border-radius:4px}button{cursor:pointer}.primary,[aria-pressed=true]{background:#392c23;color:#fff6e7}h1,h2,h3{font-family:Georgia;font-weight:400;line-height:1.12}h1{font-size:clamp(2.3rem,6vw,4.8rem);margin:.3em 0}.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));align-items:center;gap:24px;padding:clamp(18px,5vw,54px);background:#eee3d2}.hero img{width:100%;display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin:18px 0}.card{background:#fffaf3;border:1px solid #d9ccba;padding:16px}.piece{height:135px;background:radial-gradient(ellipse at 50% 30%,#fff5de,#d1ad84);display:grid;place-items:center}.piece span{width:66px;height:66px;border:8px double #986829;border-radius:50%;box-shadow:0 9px 12px #4d2a2750}.piece[data-type=Necklaces] span{height:88px;border-width:3px 3px 8px}.piece[data-type=Bracelets] span{transform:rotate(-30deg) scaleX(1.35)}.piece[data-type=Earrings] span{width:37px;height:59px;border-width:6px;transform:rotate(20deg)}.line{padding:12px 0;border-bottom:1px solid #d9ccba}.status{min-height:1.6em}
+</style>
+<header><strong>LUNÉA</strong><nav aria-label="Shop navigation"><button data-page="home">Home</button><button data-page="shop">Shop</button><button data-page="saved">Saved</button><button data-page="bag">Bag</button><button data-page="tracking">Orders</button></nav></header>
+<main id="app"></main><script>
+const app=document.querySelector('#app');
+const products=[['Solstice Ring','Rings',78],['Golden Drop','Necklaces',98],['Celeste Huggies','Earrings',68],['Signature Bangle','Bracelets',110]];
+const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+let page='home', category='All', selected=0, saved=new Set(), bag=[], order=false;
+try {const data=JSON.parse(localStorage.getItem('lunea-demo')); if(data){saved=new Set(data.saved);bag=data.bag;order=data.order;}} catch {}
+function persist(){try{localStorage.setItem('lunea-demo',JSON.stringify({saved:[...saved],bag,order}));}catch{}}
+function art(type){return '<div class="piece" data-type="'+type+'" aria-hidden="true"><span></span></div>';}
+function listing(items){return items.length?'<div class="grid">'+items.map(i=>{const [name,type,price]=products[i];return '<article class="card">'+art(type)+'<h3>'+name+'</h3><p>'+dollars.format(price)+'</p><div class="row"><button data-product="'+i+'">View piece</button><button data-save="'+i+'" aria-pressed="'+saved.has(i)+'">'+(saved.has(i)?'Saved':'Save')+'</button></div></article>';}).join('')+'</div>':'<p>Your saved collection is empty.</p>';}
+function render(){
+  const total=bag.reduce((sum,item)=>sum+products[item.i][2],0);
+  document.querySelector('[data-page=bag]').textContent='Bag ('+bag.length+')';
+  const [name,type,price]=products[selected];
+  const screens={
+    home:()=>'<section class="hero"><div><small>THE ART OF EVERYDAY LUXURY</small><h1>Elegance,<br>made personal.</h1><p>Timeless pieces for every chapter.</p><button class="primary" data-page="shop">Explore collection</button></div><img src="../assets/gallery-lunea.png" alt="LUNÉA desktop storefront design"></section>',
+    shop:()=>'<h1>Shop the collection</h1><div class="row">'+['All','Rings','Necklaces','Earrings','Bracelets'].map(type=>'<button data-category="'+type+'" aria-pressed="'+(category===type)+'">'+type+'</button>').join('')+'</div>'+listing(products.map((_,i)=>i).filter(i=>category==='All'||products[i][1]===category)),
+    saved:()=>'<h1>Saved pieces</h1>'+listing([...saved]),
+    product:()=>'<button data-page="shop">← Collection</button><h1>'+name+'</h1>'+art(type)+'<p>'+dollars.format(price)+'</p><div class="row"><label>Finish <select id="finish"><option>Gold</option><option>Silver</option></select></label><button class="primary" data-add>Add to bag</button><button data-save="'+selected+'" aria-pressed="'+saved.has(selected)+'">'+(saved.has(selected)?'Saved':'Save piece')+'</button></div><p class="status" role="status"></p>',
+    bag:()=>'<h1>Shopping bag</h1>'+(bag.length?bag.map((item,index)=>'<div class="line row">'+products[item.i][0]+' · '+item.finish+' · '+dollars.format(products[item.i][2])+' <button data-remove="'+index+'">Remove</button></div>').join('')+'<p>Total '+dollars.format(total)+'</p><button class="primary" data-page="checkout">Checkout</button>':'<p>Your bag is empty.</p><button data-page="shop">Browse pieces</button>'),
+    checkout:()=>'<h1>Checkout</h1><p>'+bag.length+' items · '+dollars.format(total)+'</p><p>This demo uses sample delivery and payment details.</p><button class="primary" data-order>Place sample order</button>',
+    tracking:()=>'<h1>Orders</h1>'+(order?'<h2>Order confirmed</h2><p>Sample order LN-1001 · Preparing for dispatch</p>':'<p>Your order history is empty.</p>')};
+  app.innerHTML=screens[page]();
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button'); if(!button)return;
+  const d=button.dataset;
+  if(d.page){page=d.page;render();window.scrollTo(0,0);return;}
+  if(d.category)category=d.category;
+  if(d.product!==undefined){selected=Number(d.product);page='product';}
+  if(d.save!==undefined){const i=Number(d.save);if(saved.has(i))saved.delete(i);else saved.add(i);}
+  if(d.add!==undefined){bag.push({i:selected,finish:document.querySelector('#finish').value});page='bag';}
+  if(d.remove!==undefined)bag.splice(Number(d.remove),1);
+  if(d.order!==undefined&&bag.length){bag=[];order=true;page='tracking';}
+  persist();render();
+});
+render();
+</script></html>

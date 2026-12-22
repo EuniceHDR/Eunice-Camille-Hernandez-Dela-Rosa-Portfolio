@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sugar Pop Adventure</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at top,#fff4f8,#ffcee7 55%,#c897ee);color:#53266d;font:1rem/1.4 system-ui}main{max-width:530px;margin:auto;padding:18px;text-align:center}h1{font-size:clamp(2rem,9vw,3.4rem);line-height:1;margin:12px 0;color:#821a69}header{letter-spacing:.18em;font-weight:800}button{font:inherit;font-weight:700;cursor:pointer;border:1px solid #a66ab9;background:#fff3fc;color:#592572;border-radius:9px;padding:7px 12px}button:disabled{opacity:.5;cursor:default}button:focus-visible{outline:3px solid #42125a;outline-offset:2px}.hud,.levels{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0}.hud span{background:#fff7fc;border-radius:20px;padding:5px 12px;font-weight:700}.board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;background:#603477;padding:8px;border:3px solid #fff1f9;border-radius:16px;box-shadow:0 8px 25px #4f1b6940}.candy{min-width:0;padding:0;aspect-ratio:1;border:0;border-radius:28%;background:linear-gradient(#fff8,transparent 54%,#0002),var(--c);color:#381741;box-shadow:inset 0 -3px #0003;font-size:clamp(.65rem,3.5vw,1.25rem)}.candy[aria-pressed=true]{outline:3px solid white;outline-offset:-3px;transform:scale(.86)}#status{min-height:1.5em;margin:8px 0}.primary{background:#782a9a;color:white}
+</style>
+<main><header>CANDY TRAIL</header><h1>Sugar Pop!</h1><div class="levels" id="levels" aria-label="Levels"></div>
+<div class="hud"><span id="goal"></span><span id="moves"></span><span id="stars"></span></div>
+<div class="board" id="board" aria-label="Match-three board"></div><p id="status" role="status"></p><button id="retry">Restart level</button> <button class="primary" id="next" hidden>Next level</button></main>
+<script>
+const colors=['#f37ca9','#ffb365','#65cee7','#b69bf7','#fa7382','#ffe154'];
+const labels=['Berry','Peach','Blue','Grape','Cherry','Lemon'];
+const icons=['●','◆','✦','★','♥','☀'];
+const board=document.querySelector('#board'),status=document.querySelector('#status');
+const size=8, lastLevel=10;
+let cells=[], level=1, selected=-1, moves, score, won, unlocked=1, completed={};
+try{const save=JSON.parse(localStorage.getItem('sugar-pop-demo')); if(save){unlocked=save.unlocked;completed=save.completed;}}catch{}
+const target=()=>15+level*6;
+const random=()=>Math.floor(Math.random()*colors.length);
+function matches(){
+  const result=new Set();
+  for(let i=0;i<cells.length;i++){
+    for(const step of [1,size]){
+      if(step===1&&i%size>size-3)continue;
+      if(cells[i]===cells[i+step]&&cells[i]===cells[i+step*2]){
+        result.add(i);result.add(i+step);result.add(i+step*2);
+      }
+    }
+  }
+  return result;
+}
+function neighbors(i){return [i%size<size-1?i+1:-1,i+size<cells.length?i+size:-1].filter(n=>n!==-1);}
+function swap(a,b){[cells[a],cells[b]]=[cells[b],cells[a]];}
+function hasMove(){return cells.some((_,i)=>neighbors(i).some(j=>{swap(i,j);const legal=matches().size>0;swap(i,j);return legal;}));}
+function freshBoard(){
+  do {
+    cells=[];
+    for(let i=0;i<size*size;i++){
+      let v;
+      do{v=random();}while((i%size>=2&&v===cells[i-1]&&v===cells[i-2])||(i>=2*size&&v===cells[i-size]&&v===cells[i-2*size]));
+      cells.push(v);
+    }
+  }while(!hasMove());
+}
+function settle(hit){
+  while(hit.size){
+    score+=hit.size;
+    for(let x=0;x<size;x++){
+      let yOut=size-1;
+      for(let y=size-1;y>=0;y--){const i=y*size+x;if(!hit.has(i))cells[yOut--*size+x]=cells[i];}
+      while(yOut>=0)cells[yOut--*size+x]=random();
+    }
+    hit=matches();
+  }
+}
+function start(n){
+  level=n;selected=-1;moves=Math.max(15,24-level);score=0;won=false;freshBoard();
+  render('Swap neighboring candies to match three or more.');
+}
+function render(message){
+  document.querySelector('#goal').textContent='Goal '+score+' / '+target();
+  document.querySelector('#moves').textContent='Moves '+moves;
+  document.querySelector('#stars').textContent='★ '+Object.values(completed).reduce((a,b)=>a+b,0);
+  document.querySelector('#next').hidden=!won||level===lastLevel;
+  document.querySelector('#levels').innerHTML=Array.from({length:lastLevel},(_,i)=>'<button data-level="'+(i+1)+'" aria-label="Level '+(i+1)+'" '+(i+1===level?'aria-current="step"':'')+(i+1>unlocked?' disabled':'')+'>'+(i+1)+'</button>').join('');
+  board.innerHTML=cells.map((c,i)=>'<button class="candy" data-cell="'+i+'" style="--c:'+colors[c]+'" aria-label="'+labels[c]+', row '+(Math.floor(i/size)+1)+', column '+(i%size+1)+'" aria-pressed="'+(selected===i)+'" '+(won||moves===0?'disabled':'')+'>'+icons[c]+'</button>').join('');
+  status.textContent=message;
+}
+function choose(i){
+  if(i===selected){selected=-1;render('Selection cleared.');return;}
+  if(selected===-1||(!neighbors(selected).includes(i)&&!neighbors(i).includes(selected))){selected=i;render('Choose an adjacent candy.');return;}
+  const before=selected;selected=-1;swap(before,i);
+  const hit=matches();
+  if(!hit.size){swap(before,i);render('That swap needs to make a match.');return;}
+  moves--;settle(hit);
+  if(score>=target()){
+    won=true;unlocked=Math.max(unlocked,Math.min(lastLevel,level+1));
+    completed[level]=Math.max(completed[level]||0,moves>=10?3:moves>=4?2:1);
+    try{localStorage.setItem('sugar-pop-demo',JSON.stringify({unlocked,completed}));}catch{}
+    render(level===lastLevel?'Candy Trail complete!':'Sweet victory! Progress saved.');return;
+  }
+  if(!moves){render('Out of moves. Restart to try again.');return;}
+  if(!hasMove()){freshBoard();render('Board shuffled.');return;}
+  render('Sweet match!');
+}
+board.addEventListener('click',event=>{
+  const cell=event.target.closest('[data-cell]');if(!cell)return;
+  choose(Number(cell.dataset.cell));
+  board.querySelector('[data-cell="'+cell.dataset.cell+'"]:not(:disabled)')?.focus();
+});
+document.querySelector('#levels').addEventListener('click',event=>{if(event.target.dataset.level)start(Number(event.target.dataset.level));});
+document.querySelector('#retry').onclick=()=>start(level);
+document.querySelector('#next').onclick=()=>start(level+1);
+start(unlocked);
+</script></html>

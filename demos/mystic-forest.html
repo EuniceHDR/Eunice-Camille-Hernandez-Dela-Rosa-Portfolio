@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystic Forest Escape</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f8edcb;background:#0d1b18;font:1rem/1.5 system-ui}main{width:min(100%,760px);margin:auto;padding:18px;text-align:center}h1{font:clamp(2rem,6vw,3.6rem)/1 Georgia;margin:8px 0 14px}.map{width:min(100%,510px);margin:auto;display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:6px;border:1px solid #d3b56a;border-radius:10px;background:linear-gradient(#09201965,#09201965),url('../assets/mystic-forest-escape.webp') center/cover}.tile{display:grid;place-items:center;aspect-ratio:1;background:#152e25ad;border-radius:4px;font-size:clamp(.85rem,3.4vw,1.5rem);line-height:1}.wall{background:#061714dc}.player{background:#e6c576;color:#152e25;box-shadow:0 0 14px #f2d879}.portal{background:#5c4a2fd9}.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0}button{cursor:pointer;background:#294338;color:#f8edcb;border:1px solid #ac985d;border-radius:6px;padding:7px 14px;font:inherit}button:disabled{opacity:.5;cursor:default}p{margin:8px 0}#status{min-height:1.6em}
+</style>
+<main><h1>Mystic Forest Escape</h1><p>Collect three crystals and reach the glowing gate.</p><div class="map" role="img" aria-label="Forest maze" tabindex="0"></div>
+<p id="status" role="status"></p><div class="controls" aria-label="Movement controls"><button data-move="ArrowLeft" aria-label="Move left">←</button><button data-move="ArrowUp" aria-label="Move up">↑</button><button data-move="ArrowDown" aria-label="Move down">↓</button><button data-move="ArrowRight" aria-label="Move right">→</button><button id="restart">Restart</button><button id="next" hidden>Next trail</button></div><p>Use arrow keys, WASD, or the on-screen controls.</p></main>
+<script>
+const trails=[
+  ['S..#...C.','.##..##..','C....#...','###..#.#.','...#...#.','.#...#...','C..#...#G'],
+  ['S.#...#C.','..#.#....','....#.#..','.##...#..','C..#...#.','.#...#...','...#C..#G'],
+  ['S..#C....','.#.....#.','..###....','C...#.#..','###...#..','...#C....','.#...#.#G']
+];
+const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]};
+const map=document.querySelector('.map'),status=document.querySelector('#status');
+let trail=0, x=0, y=0, crystals=new Set(), escaped=false;
+try{trail=Math.min(trails.length-1,Number(localStorage.getItem('mystic-forest-demo'))||0);}catch{}
+function render(message){
+  map.innerHTML=trails[trail].map((row,j)=>[...row].map((tile,i)=>{
+    const here=x===i&&y===j;
+    const classes='tile '+(here?'player':tile==='#'?'wall':tile==='G'?'portal':'');
+    const icon=here?'◆':tile==='#'?'':tile==='G'?'✧':tile==='C'&&!crystals.has(j*9+i)?'💎':'';
+    return '<span aria-hidden="true" class="'+classes+'">'+icon+'</span>';
+  }).join('')).join('');
+  status.textContent='Trail '+(trail+1)+' · '+crystals.size+'/3 crystals'+(message?' · '+message:'');
+  map.setAttribute('aria-label','Trail '+(trail+1)+', explorer at row '+(y+1)+', column '+(x+1));
+  document.querySelector('#next').hidden=!escaped||trail===trails.length-1;
+}
+function step(key){
+  const delta=moves[key];if(!delta||escaped)return;
+  const nx=x+delta[0],ny=y+delta[1],tile=trails[trail][ny]?.[nx];
+  if(!tile||tile==='#'){render('The path is blocked.');return;}
+  if(tile==='G'&&crystals.size<3){render('The gate needs three crystals.');return;}
+  x=nx;y=ny;
+  if(tile==='C')crystals.add(y*9+x);
+  if(tile==='G'){
+    escaped=true;
+    try{localStorage.setItem('mystic-forest-demo',String(Math.min(trail+1,trails.length-1)));}catch{}
+    render(trail===trails.length-1?'Forest escaped!':'Gate unlocked!');return;
+  }
+  render();
+}
+function restart(){x=0;y=0;crystals.clear();escaped=false;render();}
+document.addEventListener('keydown',event=>{
+  if(!moves[event.key])return;
+  event.preventDefault();step(event.key);
+});
+document.querySelectorAll('[data-move]').forEach(button=>button.onclick=()=>step(button.dataset.move));
+document.querySelector('#restart').onclick=restart;
+document.querySelector('#next').onclick=()=>{trail++;restart();};
+restart();
+</script></html>

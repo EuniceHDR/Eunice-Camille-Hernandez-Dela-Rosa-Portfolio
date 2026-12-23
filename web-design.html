@@ -80,7 +80,7 @@ body:has(.work-preview[open]){overflow:hidden}.work-preview{width:min(94vw,1050p
 </article>
 <article class="gallery-card" data-category="games">
 <div class="gallery-art" aria-hidden="true"><div class="premium-cover"><img src="assets/mystic-forest-escape-thumb.webp" data-preview-src="assets/mystic-forest-escape.webp" alt="Mystic Forest Escape concept artwork showing a forest trail and a glowing stone arch" loading="lazy" width="640" height="400"></div></div>
-<div class="gallery-label"><p>Games</p><h3>Mystic Forest Escape</h3><details><summary>Project details</summary><p>A browser adaptation of the forest escape concept. Collect crystals and unlock the gate across three trails. Gallery image is concept artwork.</p><div class="actions"><a class="btn" data-demo href="demos/mystic-forest.html" target="_blank" rel="noopener noreferrer">Play Mystic Forest Escape ↗</a></div></details></div>
+<div class="gallery-label"><p>Games</p><h3>Mystic Forest Escape</h3><details><summary>Project details</summary><p>An interactive forest escape game built in Figma Make. Gallery image is concept artwork.</p><div class="actions"><a class="btn" data-demo data-full-page href="https://alive-waltz-25769272.figma.site/" target="_blank" rel="noopener noreferrer">Play Mystic Forest Escape ↗</a></div></details></div>
 <button hidden class="gallery-open" type="button" aria-label="Preview Mystic Forest Escape"><span aria-hidden="true">↗</span></button>
 </article></div>
 </section>
@@ -154,7 +154,7 @@ body:has(.work-preview[open]){overflow:hidden}.work-preview{width:min(94vw,1050p
       const standalone = demo.cloneNode(true);
       standalone.removeAttribute('data-demo');
       standalone.classList.add('alt');
-      standalone.textContent = 'Open in new tab ↗';
+      standalone.textContent = demo.hasAttribute('data-full-page') ? 'Open full page ↗' : 'Open in new tab ↗';
       demo.after(standalone);
     }
     navigator[0].disabled = index === 0;

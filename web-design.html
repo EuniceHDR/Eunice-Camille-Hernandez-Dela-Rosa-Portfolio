@@ -29,8 +29,22 @@ body:has(.work-preview[open]){overflow:hidden}.work-preview{width:min(94vw,1050p
 .preview-stage.is-interactive{height:clamp(280px,64dvh,760px)}
 .preview-stage iframe{display:block;width:100%;height:100%;border:0;background:#fff}
 .preview-copy .preview-status{color:#d5bc89}
+.ux-selected{margin:0 0 clamp(26px,4vw,48px)}.ux-selected-heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 18px;margin-bottom:14px}.ux-selected-heading h2,.ux-feature h3{font:400 clamp(22px,3vw,34px)/1.12 Georgia,serif;margin:0}.ux-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ux-feature{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);background:#161513;border:1px solid #bfa46c42;border-radius:8px;overflow:hidden}.ux-feature>img{width:100%;height:100%;min-height:155px;object-fit:cover}.ux-feature:first-child>img{object-fit:contain;background:#10161f}.ux-feature-copy{padding:clamp(14px,2vw,24px)}.ux-feature h3{font-size:clamp(20px,2vw,29px);margin:6px 0 8px}.ux-feature p{font-size:.92rem;margin:0 0 12px}.ux-feature .eyebrow{font-size:.66rem}@media(max-width:850px){.ux-feature{grid-template-columns:1fr}.ux-feature>img{height:auto;min-height:0;aspect-ratio:16/7}}@media(max-width:540px){.ux-feature-grid{grid-template-columns:1fr}}
 </style>
 </head><body><header><div class="wrap navrow"><a class="brand" href="index.html">EUNICE <b>/ YUNISA</b></a><nav><a href="index.html" class="">Home</a><a href="videos.html" class="">AI Videos</a><a href="imagery.html" class="">AI Imagery</a><a href="web-design.html" class="active">Web & UI/UX</a><a href="more-work.html" class="">More Work</a><a href="about.html" class="">About</a></nav></div></header><main class="wrap"><div class="pagehead web-intro"><h1>Web Design <span style="color:var(--gold)">&amp; UI/UX</span></h1><p>I design interactive prototypes for ecommerce, apps, and games. I use ChatGPT to develop concepts, map user flows, and define how interactions should work, then build and refine the experience in Figma.</p></div>
+<section class="ux-selected" aria-labelledby="ux-selected-title">
+  <div class="ux-selected-heading"><h2 id="ux-selected-title">Featured projects</h2><a class="text-link" href="#interactive-projects">Browse the interactive gallery ↓</a></div>
+  <div class="ux-feature-grid">
+    <article class="ux-feature">
+      <img src="assets/truplay-cro-figma-hero.png" alt="" decoding="async">
+      <div class="ux-feature-copy"><span class="eyebrow">APP STORE CREATIVE · CRO</span><h3>TruPlay × Admiral Media</h3><p>App Store creative and editorial design for a case study on improving account sign-ups.</p><a class="text-link" href="#truplay">Read the case study ↓</a></div>
+    </article>
+    <article class="ux-feature">
+      <img src="assets/roselle-beauty-gift-set.webp" alt="" decoding="async">
+      <div class="ux-feature-copy"><span class="eyebrow">ECOMMERCE · INTERACTIVE DEMO</span><h3>Roselle Beauty</h3><p>Try the shade quiz, explore lipstick shades, and complete a sample checkout.</p><a class="text-link" href="https://eunicehdr.github.io/roselle-beauty/" target="_blank" rel="noopener noreferrer">Try the shopping demo ↗</a></div>
+    </article>
+  </div>
+</section>
 <section id="interactive-projects" aria-label="Project gallery">
 <div class="gallery-filters" role="group" aria-label="Filter projects" hidden>
 <button type="button" data-filter="all" aria-pressed="true">All Work</button>
